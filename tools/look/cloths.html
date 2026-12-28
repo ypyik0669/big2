@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Cloths</title>
+<link rel="icon" href="data:," />
+<style>
+  body { margin: 12px; background: #333; color: #fffbf0; font: 14px sans-serif; display: flex; gap: 14px; align-items: start }
+  canvas { display: block; width: 420px }
+</style>
+<!-- Every cloth there is, for the table of the card games: npx vite, then /tools/look/cloths.html -->
+<script type="module">
+  import { CLOTHS } from '/src/web/stage/cloths.ts';
+  for (const [id, cloth] of Object.entries(CLOTHS)) {
+    const start = performance.now();
+    const made = cloth.paint(46, 74);
+    made.getContext('2d').getImageData(0, 0, 1, 1);
+    console.log(`${id}: ${made.width} × ${made.height}, ${Math.round(performance.now() - start)} ms`);
+    document.body.append(made);
+  }
+  document.title = 'ready';
+</script>

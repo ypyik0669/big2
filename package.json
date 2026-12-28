@@ -1,0 +1,35 @@
+{
+  "name": "big2",
+  "private": true,
+  "version": "0.1.0",
+  "description": "鋤大D · Big 2 — server-authoritative game, stage 1",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.ts",
+    "build": "vite build",
+    "start": "node src/server/main.ts",
+    "test": "node --test --test-timeout=60000 \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit && node tools/globals.mjs",
+    "check:phone": "node tools/phone/check.mjs"
+  },
+  "dependencies": {
+    "three": "^0.170.0",
+    "ws": "^8.23.3"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

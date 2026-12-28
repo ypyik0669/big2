@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>faces</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&text=%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94%E5%85%AD%E4%B8%83%E5%85%AB%E4%B9%9D%E8%90%AC%E6%9D%B1%E5%8D%97%E8%A5%BF%E5%8C%97%E4%B8%AD%E7%99%BC%E9%A3%9B%E9%BE%8D%E9%96%80&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<body style="background:#083e3c;margin:12px;display:flex;flex-wrap:wrap;gap:8px"><script type="module">
+import * as F from './faces.js';
+await Promise.all([document.fonts.load("700 40px 'Barlow Condensed'"), document.fonts.load("40px 'Yuji Boku'", '一萬東發')]);
+const put=(c,h)=>{c.style.height=h+'px';c.style.borderRadius='8px';document.body.append(c)};
+for (const k of ['p1','p2','p3','p4','p5','p6','p7','p8','p9','s2','s3','s4','s5','s6','s7','s8','s9','m1','m2','m3','m4','m5','m6','m7','m8','m9','E','S','W','N','C','F','B','飛']) put(F.onIvory(F.tilePaint(k)),120);
+put(F.carved(F.tilePaint('p5')),120);
+put(F.cardFace(2,0),150);put(F.cardFace(9,3),150);put(F.cardFace(11,2),150);put(F.cardBack(),150);
+for (const t of Object.values(F.TABLES)) put(t.draw(),220);
+document.title='ready';
+</script>

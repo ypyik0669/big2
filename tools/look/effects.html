@@ -1,0 +1,91 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Effects</title>
+<link rel="icon" href="data:," />
+<style>
+  body { margin: 0; background: #042422 }
+  #film { display: flex; flex-wrap: wrap; gap: 4px }
+  #film canvas { display: block }
+  #live { position: fixed; left: -9999px; top: 0 }
+</style>
+<!--
+  A slam or a celebration as a strip of pictures, one every so many milliseconds: npx vite, then for example
+  /tools/look/effects.html?slam=durian   ?slam=mend&short   ?party=lion&every=250   &wide for a phone on its side   &cloth=news
+-->
+<div id="film"></div>
+<canvas id="live"></canvas>
+<script type="module">
+  import * as THREE from 'three';
+  import { CardSet } from '/src/web/stage/cards.ts';
+  import { Effects } from '/src/web/stage/effects.ts';
+  import { PARTIES } from '/src/web/stage/parties.ts';
+  import { SLAMS } from '/src/web/stage/slams.ts';
+  import { Stage } from '/src/web/stage/stage.ts';
+  import { makeTable } from '/src/web/stage/things.ts';
+
+  const wants = new URLSearchParams(location.search);
+  const wide = wants.has('wide');
+  const [w, h] = wide ? [520, 260] : [260, 520];
+  const every = Number(wants.get('every') ?? 100);
+  const frames = Number(wants.get('frames') ?? 18);
+  const live = document.querySelector('#live');
+  Object.assign(live.style, { width: `${w}px`, height: `${h}px` });
+  const stage = new Stage(live);
+  const table = makeTable(wide ? 90 : 46, wide ? 64 : 74, wants.get('cloth') ?? 'felt');
+  table.position.z = wide ? -6 : -8;
+  const cards = new CardSet(30);
+  stage.scene.add(table, cards.mesh);
+  const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+  for (let i = 0; i < 13; i++) {
+    const piece = cards.take(i * 4 + 1);
+    piece.p.set(((i % 5) - 2) * 4.4, 0.06, i < 5 ? 11 : i < 10 ? -16 : -4);
+    piece.q.copy(turn);
+    piece.scale = 0.62;
+  }
+  stage.frames.add((dt) => cards.step(dt));
+  stage.frame(wide ? { eye: [0, 29, 45], look: [0, 0, 3.4], width: 46, at: 36.6, minFov: 28.6 } : { eye: [0, 46, 40], look: [0, 0, -1.4], width: 22.6, at: 46, minFov: 34 });
+  stage.setPad(40, 90);
+  const fx = new Effects(stage);
+  const breath = () => new Promise((done) => setTimeout(done));
+  const pass = async (ms) => {
+    for (let at = 0; at < ms; at += 16) {
+      // As a table that is being drawn does it: everything moves, so the shadows are drawn anew.
+      stage.update(16, true);
+      await breath();
+    }
+  };
+  // Pictures of the house arrive in their own time.
+  await pass(200);
+  await new Promise((done) => setTimeout(done, 400));
+  const k = wide ? 1.35 : 1;
+  const slam = wants.get('slam');
+  const party = wants.get('party');
+  let over = null;
+  const start = performance.now();
+  let clock = 0;
+  const run = slam
+    ? SLAMS[slam]({ fx, at: { x: 0, z: 2 }, full: !wants.has('short'), k, side: 1, hit: (power) => cards.jolt(0, 2, power) })
+    : PARTIES[party]({ fx, k, full: !wants.has('short') });
+  void run.then(() => (over = clock));
+  const made = performance.now() - start;
+  for (let i = 0; i < frames; i++) {
+    const picture = document.createElement('canvas');
+    [picture.width, picture.height] = [w, h];
+    const g = picture.getContext('2d');
+    await breath();
+    stage.update(0.001, true);
+    g.drawImage(live, 0, 0, w, h);
+    g.fillStyle = '#fff';
+    g.font = '13px sans-serif';
+    g.fillText(`${clock} ms${over !== null ? ` · done at ${over}` : ''}`, 6, 16);
+    document.querySelector('#film').append(picture);
+    for (let at = 0; at < every; at += 16) {
+      stage.update(16, true);
+      clock += 16;
+      await breath();
+    }
+  }
+  await pass(6000);
+  console.log(`${slam ?? party}: built in ${made.toFixed()} ms, the game goes on after ${over} ms, ${fx.body.children.length} things left over`);
+  document.title = 'ready';
+</script>

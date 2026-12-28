@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Lion</title>
+<link rel="icon" href="data:," />
+<style>
+  html, body { margin: 0; height: 100% }
+  body { display: grid; grid-template-columns: 1fr 1fr 1fr }
+  canvas { width: 100%; height: 100vh; display: block; min-width: 0 }
+</style>
+<!-- The lion from the front, from the side with its mouth open, and with its eyes shut: npx vite, then /tools/look/lion.html -->
+<script type="module">
+  import { makeLion, Scroll } from '/src/web/stage/lion.ts';
+  import { Stage } from '/src/web/stage/stage.ts';
+  import { makeTable } from '/src/web/stage/things.ts';
+  [[0, 0.06, 0, 0], [0.7, 1, 0, 1], [-0.35, 0.5, 1, -1]].forEach(([turn, open, shut, swing], i) => {
+    const stage = new Stage(document.body.appendChild(document.createElement('canvas')));
+    const table = makeTable(60, 60);
+    const lion = makeLion();
+    lion.body.position.y = 8;
+    lion.body.rotation.y = turn;
+    lion.open(open);
+    lion.blink(shut);
+    lion.listen(swing);
+    stage.scene.add(table, lion.body);
+    if (i === 1) {
+      const scroll = new Scroll(4.4, () => stage.wake());
+      scroll.roll(0.6);
+      scroll.body.position.set(3.4, 4.6, 4.6);
+      scroll.body.rotation.set(-0.5, 0.5, 0);
+      stage.scene.add(scroll.body);
+    }
+    stage.frame({ eye: [0, 16, 42], look: [0, 7, 0], width: 24, at: 42, minFov: 30 });
+    stage.start();
+  });
+  setTimeout(() => (document.title = 'ready'), 1500);
+</script>

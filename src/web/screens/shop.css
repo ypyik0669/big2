@@ -1,0 +1,324 @@
+/*
+ * The shop is the player's own table at the end of the day. The shelf is at its foot, within reach of the thumb;
+ * whatever stands there is printed like a matchbox label, as the games in the lobby are.
+ */
+.shop {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: var(--screen);
+  overflow: clip;
+  background: #062f2d;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.shop-view {
+  position: relative;
+  min-height: 0;
+}
+.shop-view .play-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.shop-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: var(--inset-top) calc(12px + var(--inset-right)) 20px calc(4px + var(--inset-left));
+  background: linear-gradient(rgb(6 38 36 / 0.85), rgb(6 38 36 / 0));
+  pointer-events: none;
+}
+.shop-bar h1 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.shop-bar button {
+  pointer-events: auto;
+}
+/* What looks are, said where nobody has to scroll for it. */
+.shop-bar p {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.3;
+  text-align: right;
+  text-wrap: balance;
+  opacity: 0.86;
+  /* It may lie over the edge of a cloth. */
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.7);
+}
+.shop-panel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px calc(14px + var(--inset-right)) calc(12px + var(--inset-bottom)) calc(14px + var(--inset-left));
+  background: var(--teal);
+}
+/* The table goes on under the edge of the panel. */
+.shop-panel::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 26px;
+  background: linear-gradient(transparent, var(--teal));
+  pointer-events: none;
+}
+.shelf {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  margin: 0 calc(-14px - var(--inset-right)) 0 calc(-14px - var(--inset-left));
+  padding: 3px calc(14px + var(--inset-right)) 0 calc(14px + var(--inset-left));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.shelf::-webkit-scrollbar {
+  display: none;
+}
+.shelf-item {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: 3px;
+  width: 74px;
+  padding: 0 0 2px;
+  border: 0;
+  background: transparent;
+}
+.shelf-picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--ivory);
+  transition: transform 110ms ease-out;
+}
+.shelf-item:active .shelf-picture {
+  transform: scale(0.95);
+}
+.shelf-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  object-fit: cover;
+}
+/* A card is taller than it is wide: all of it, on a piece of cloth. */
+[data-kind='back'] .shelf-picture,
+.shelf-picture[data-kind='back'] {
+  background: linear-gradient(var(--teal-soft) 0 0) content-box var(--ivory);
+}
+[data-kind='back'] .shelf-picture img,
+.shelf-picture[data-kind='back'] img {
+  width: auto;
+  height: 56px;
+  border-radius: 4px;
+  rotate: -6deg;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.4);
+}
+.shelf-item[aria-checked='true'] .shelf-picture {
+  background-color: var(--yellow);
+  box-shadow: 0 0 0 3px var(--yellow);
+}
+.shelf-item[aria-checked='true'][data-kind='back'] .shelf-picture {
+  background: linear-gradient(var(--teal-soft) 0 0) content-box var(--yellow);
+}
+/* What is worn now. */
+.shelf-picture i {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--teal-deep);
+  color: var(--yellow);
+}
+.shelf-picture i .icon {
+  width: 15px;
+  height: 15px;
+}
+.shelf-tag {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.shelf-tag[data-mine] {
+  color: var(--muted);
+}
+.shop-say {
+  display: grid;
+  gap: 1px;
+  align-content: start;
+  min-height: 74px;
+}
+.shop-say h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+}
+.shop-say .chip-button {
+  min-height: 30px;
+  padding: 0 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.shop-act {
+  display: flex;
+  gap: 10px;
+}
+.shop-act .btn {
+  min-height: 52px;
+}
+.shop-act .btn-quiet {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  padding: 0;
+}
+.shop-act .btn-primary {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+}
+/* What still has to be played for says so. It is no button, and does not look like one that is asleep. */
+.shop-act .btn-primary:disabled {
+  padding-inline: 10px;
+  line-height: 1.2;
+  white-space: normal;
+  background: rgb(0 0 0 / 0.22);
+  color: var(--ivory);
+  font-size: 16px;
+  opacity: 1;
+}
+.buy-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.buy-price {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.2;
+  color: var(--yellow);
+}
+.buy-seller {
+  overflow-wrap: anywhere;
+}
+/* Little height: the table has to be seen, so what is said is one line shorter. */
+@media (max-height: 640px) and (orientation: portrait) {
+  .shop-panel {
+    gap: 8px;
+  }
+  .shop-say {
+    min-height: 0;
+  }
+  .shop-say .fine {
+    display: none;
+  }
+  .shelf-item {
+    width: 64px;
+  }
+  .shelf-picture {
+    width: 60px;
+    height: 60px;
+  }
+  [data-kind='back'] .shelf-picture img {
+    height: 48px;
+  }
+}
+/* On its side, or on a tablet: the shelf stands beside the table. */
+@media (min-width: 600px) and (orientation: landscape), (min-width: 900px) {
+  .shop {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) calc(318px + var(--inset-right));
+  }
+  .shop-view {
+    grid-area: 1 / 1;
+  }
+  .shop-panel {
+    grid-area: 1 / 2;
+    align-content: start;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    padding-top: calc(12px + var(--inset-top));
+    padding-left: 14px;
+    min-height: 0;
+  }
+  .shop-panel::before {
+    inset: 0 100% 0 auto;
+    width: 26px;
+    height: auto;
+    background: linear-gradient(to right, transparent, var(--teal));
+  }
+  .shelf {
+    margin-left: -14px;
+    padding-left: 14px;
+  }
+  .shop-say {
+    overflow-y: auto;
+  }
+}
+/* A phone on its side has hardly any height: smaller pictures, and no more than what a thing is. */
+@media (max-height: 400px) and (orientation: landscape) {
+  .shop-panel {
+    gap: 7px;
+    padding-top: 8px;
+    padding-bottom: calc(8px + var(--inset-bottom));
+  }
+  .shop-kinds button {
+    min-height: 34px;
+  }
+  .shelf-item {
+    width: 60px;
+  }
+  .shelf-picture {
+    width: 54px;
+    height: 54px;
+  }
+  [data-kind='back'] .shelf-picture img {
+    height: 43px;
+  }
+  .shop-say {
+    min-height: 0;
+  }
+  .shop-say h2 {
+    font-size: 18px;
+  }
+  .shop-say p:not(.fine) {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .shop-say .fine {
+    display: none;
+  }
+  .shop-act .btn {
+    min-height: 44px;
+  }
+}
+@media (min-width: 900px) and (min-height: 640px) {
+  .shelf {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}

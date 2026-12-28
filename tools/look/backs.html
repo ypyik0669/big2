@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Backs</title>
+<link rel="icon" href="data:," />
+<style>
+  body { margin: 12px; background: #0f4f4c; color: #fffbf0; font: 14px sans-serif }
+  div { display: flex; gap: 14px; margin-bottom: 14px; align-items: end }
+  canvas { display: block; box-shadow: 0 4px 10px rgb(0 0 0 / 0.4) }
+</style>
+<!-- Every back there is, on cards and on tiles: npx vite, then /tools/look/backs.html -->
+<script type="module">
+  import { BACK_IDS, cardBack, tileBacks, TILE_SHEET } from '/src/web/stage/backs.ts';
+  const line = (height) => {
+    const div = document.body.appendChild(document.createElement('div'));
+    return (canvas) => {
+      canvas.style.height = `${height}px`;
+      div.append(canvas);
+    };
+  };
+  const large = line(420);
+  const small = line(120);
+  const start = performance.now();
+  for (const id of BACK_IDS) {
+    large(cardBack(id));
+    small(cardBack(id));
+  }
+  const sheet = tileBacks();
+  console.log(`${BACK_IDS.length} backs, ${Math.round(performance.now() - start)} ms`);
+  line(300)(sheet);
+  document.title = 'ready';
+</script>

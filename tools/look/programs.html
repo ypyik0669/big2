@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Programs</title>
+<link rel="icon" href="data:," />
+<!-- How many ways of drawing each effect adds to those of a table: every new one holds up a phone for a moment. npx vite, then /tools/look/programs.html -->
+<canvas style="width: 300px; height: 500px"></canvas>
+<pre></pre>
+<script type="module">
+  import { CardSet } from '/src/web/stage/cards.ts';
+  import { prepareParty, PARTIES } from '/src/web/stage/parties.ts';
+  import { prepareSlam, SLAMS } from '/src/web/stage/slams.ts';
+  import { makeOrange } from '/src/web/stage/home.ts';
+  import { Stage } from '/src/web/stage/stage.ts';
+  import { makeTable, Seeds } from '/src/web/stage/things.ts';
+  const say = (text) => {
+    document.querySelector('pre').append(`${text}\n`);
+    console.log(text);
+  };
+  for (const [ids, prepare] of [[Object.keys(SLAMS), prepareSlam], [Object.keys(PARTIES), prepareParty]])
+    for (const id of ids) {
+      const canvas = document.createElement('canvas');
+      canvas.style.cssText = 'width: 300px; height: 500px';
+      document.body.append(canvas);
+      const stage = new Stage(canvas);
+      const cards = new CardSet(4);
+      cards.take(3);
+      cards.step(0);
+      stage.scene.add(makeTable(46, 74), cards.mesh, new Seeds(10).mesh, makeOrange(1.6));
+      stage.frame({ eye: [0, 46, 40], look: [0, 0, 0], width: 23, at: 46, minFov: 30 });
+      // Two pictures: the first comes without its shadows, the second brings them.
+      stage.update(16, true);
+      stage.update(16, true);
+      const { programs } = stage.renderer.info;
+      const before = programs.length;
+      await prepare(stage, id);
+      const added = programs.slice(before).map(({ name, cacheKey }) => `${name.replace('Mesh', '').replace('Material', '')}`);
+      say(`${id}: ${programs.length - before} more than the ${before} of the table: ${added.join(', ')}`);
+      stage.dispose();
+      canvas.remove();
+    }
+  document.title = 'ready';
+</script>

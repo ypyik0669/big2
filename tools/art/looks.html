@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Looks</title>
+<link rel="icon" href="data:," />
+<style>
+  html, body { margin: 0; height: 100% }
+  canvas { display: block; width: 100vw; height: 100vh }
+</style>
+<!-- One slam or celebration at its best moment, for the shelves of the shop: see looks.mjs -->
+<canvas></canvas>
+<script type="module">
+  import { Effects } from '/src/web/stage/effects.ts';
+  import { PARTIES } from '/src/web/stage/parties.ts';
+  import { SLAMS } from '/src/web/stage/slams.ts';
+  import { Stage } from '/src/web/stage/stage.ts';
+  import { makeTable } from '/src/web/stage/things.ts';
+  import * as pictures from '/src/web/stage/pictures.ts';
+  const wants = new URLSearchParams(location.search);
+  if (wants.has('flat')) {
+    Object.assign(window, { pictures });
+    document.title = 'ready';
+    throw 'Backs and cloths are painted, not photographed';
+  }
+  const id = wants.get('id');
+  // When it looks like itself, from where, and how near.
+  const [kind, at, width, look = [0, 0, 0], eye = [0, 40, 38]] = {
+    hand: ['slam', 60, 15],
+    cups: ['slam', 330, 17.5, [0, 4, 0]],
+    durian: ['slam', 900, 15.5, [0, 5, 0], [0, 30, 42]],
+    slipper: ['slam', 360, 19],
+    crackers: ['slam', 640, 20, [0, 6, 0], [0, 24, 44]],
+    mend: ['slam', 1800, 17, [0, 2, 0]],
+    rockets: ['party', 900, 26],
+    oranges: ['party', 1500, 17, [0, 0, 5]],
+    lohei: ['party', 1980, 25, [0, 9, 0]],
+    lion: ['party', 640, 23],
+  }[id];
+  const stage = new Stage(document.querySelector('canvas'));
+  const table = makeTable(46, 74);
+  table.position.z = -8;
+  stage.scene.add(table);
+  stage.frame({ eye, look, width, at: 48, minFov: 5 });
+  const fx = new Effects(stage);
+  const breath = () => new Promise((done) => setTimeout(done));
+  const pass = async (ms) => {
+    for (let t = 0; t < ms; t += 16) {
+      stage.update(16);
+      await breath();
+    }
+  };
+  await pass(64);
+  await new Promise((done) => setTimeout(done, 300));
+  if (kind === 'slam') void SLAMS[id]({ fx, at: { x: 0, z: 0 }, full: true, k: 1, side: 1, hit() {} });
+  else void PARTIES[id]({ fx, k: 1, full: true });
+  await pass(at);
+  if (id === 'lion') {
+    // It comes in from the edge of what one sees, wherever that is: now look at it.
+    const { x, y, z } = fx.body.children[0].position;
+    stage.frame({ eye: [x, y + 24, z + 36], look: [x, y + 0.6, z], width: 16.5, at: 43, minFov: 5 });
+    await pass(16);
+  }
+  document.title = 'ready';
+</script>

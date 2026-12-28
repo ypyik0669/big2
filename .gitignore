@@ -1,0 +1,7 @@
+node_modules/
+dist/
+data/
+.superpowers/
+tools/phone/logs/
+tools/phone/shots/
+dist-trial/

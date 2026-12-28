@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>过年开台</title>
+<meta name="claude:search" content="Playable prototype and status of a New Year games app for Malaysia and Singapore. Shoot a card through the dragon gate with a slingshot (In-Between), feel and slam a mahjong tile, and try table-slam effects in a skin shop. Three-dimensional table at dusk with red lanterns and Nyonya tiles, then what is finished, how skins are to be sold, and what is still to be decided.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&text=%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94%E5%85%AD%E4%B8%83%E5%85%AB%E4%B9%9D%E8%90%AC%E6%9D%B1%E5%8D%97%E8%A5%BF%E5%8C%97%E4%B8%AD%E7%99%BC%E9%A3%9B%E9%BE%8D%E9%96%80%E7%93%9C%E5%AD%90&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%E8%BF%87%E5%B9%B4%E5%BC%80%E5%8F%B0%E8%BF%9B%E6%92%9E%E6%9F%B1%E5%B0%84%E6%AD%AA%E8%87%AA%E6%91%B8%EF%BC%81&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+
+<header id="window">
+  <canvas id="scene" aria-label="一场自动演示的射龙门"></canvas>
+  <div class="title"><div class="in">
+    <h1>过年开台</h1>
+    <p>12 个游戏都做好了：<a href="https://claude.ai/artifact/VdKTEjWMFFArKGeLJQc9ke" style="color:inherit;font-weight:700">打开试玩页</a>。下面这两个是最早的手感样稿。</p>
+    <p id="late" hidden>3D 桌子还没载入。网络好一点时，刷新这一页再试。</p>
+    <div class="two">
+      <button type="button" class="go" data-play="gate">射龙门</button>
+      <button type="button" class="go" data-play="mahjong">摸一张麻将</button>
+    </div>
+  </div></div>
+</header>
+
+<main>
+<section class="band"><div class="in">
+  <h2>12 个游戏都做好了，接下来是真手机和皮肤</h2>
+  <p class="lead">射龙门、三人和四人麻将、21点、牛牛、三公、十三张、抽乌龟、鱼虾蟹、89点、扑克，加上原来的锄大D。朋友各用各的手机同桌，人不够由机器人补。</p>
+  <ol class="road">
+    <li><b>已经有了</b><span>12 个游戏，和朋友联机</span></li>
+    <li><b>现在</b><span>你在真手机上试，找常打的人看规则</span></li>
+    <li><b>接着</b><span>皮肤、拍桌和特效的商店</span></li>
+    <li><b>2 月 5 日</b><span>年三十，一家人坐下来开台</span></li>
+  </ol>
+</div></section>
+<div class="tiles" aria-hidden="true"></div>
+
+<section class="band paper"><div class="in">
+  <h2>本地人过年真正在玩什么</h2>
+  <p class="lead">数字是讲到这个游戏的大马和新加坡文章篇数。没有人做过玩家调查，所以它只代表“常被提起”，不代表人数。</p>
+  <ul class="bars">
+    <li style="--n:20"><b>麻将</b><span>20</span><i data-s="done">已做好</i></li>
+    <li style="--n:15"><b>21点</b><span>15</span><i data-s="done">已做好</i></li>
+    <li style="--n:13"><b>锄大D</b><span>13</span><i data-s="done">已做好</i></li>
+    <li style="--n:11"><b>射龙门</b><span>11</span><i data-s="done">已做好</i></li>
+    <li style="--n:10"><b>扑克</b><span>10</span><i data-s="done">已做好</i></li>
+    <li style="--n:7"><b>89点</b><span>7</span><i data-s="done">已做好</i></li>
+    <li style="--n:3"><b>鱼虾蟹</b><span>3</span><i data-s="done">已做好</i></li>
+    <li style="--n:2"><b>牛牛</b><span>2</span><i data-s="done">已做好</i></li>
+    <li style="--n:2"><b>十三张</b><span>2</span><i data-s="done">已做好</i></li>
+    <li style="--n:2"><b>抽乌龟</b><span>2</span><i data-s="done">已做好</i></li>
+  </ul>
+  <div class="cols">
+    <div><h3>律师怎么说</h3><p>名单上的游戏都可以做，条件是不用充值就能玩。所以每个游戏、每张桌子、每种玩法都免费，付费的东西只改变外观。这是你转告的；收款公司还要另外给书面同意。</p></div>
+    <div><h3>扑克和 89点怎么放进来</h3><p>这两个最像赌场，所以桌上没有绿色赌台、筹码堆和下注按钮，和别的游戏一样只数瓜子。</p></div>
+    <div><h3>抽乌龟凭什么进来</h3><p>规则一句话讲完，全家都会，不靠筹码也好笑。你从对方手机里抽走一张牌，对方看得见你的手指停在哪一张。</p></div>
+  </div>
+</div></section>
+<div class="tiles" aria-hidden="true"></div>
+
+<section class="band"><div class="in">
+  <h2>和别人不一样的，是动作</h2>
+  <p class="lead">娘惹花纹加灯下 3D 麻将桌已经有人做了：Straits Mahjong 在 9 月 30 日上架，NanyangTile 在 12 月 22 日。光靠好看不够，要靠别人没有的玩法手感。</p>
+
+  <article class="shot">
+    <img class="near" src="img/tiang.jpg" width="880" height="1120" alt="第三张牌撞倒右边的门柱，写着龙门的横幅塌下来" loading="lazy">
+    <div>
+      <h3>射龙门：门多宽，机会多大</h3>
+      <p>两张牌立起来当门柱，中间摆出所有会进的点数。门越宽越好进，不用会算也看得懂。</p>
+      <div class="pair">
+        <figure><img src="img/wide.jpg" width="880" height="1120" alt="很宽的门，中间摆着九个点数" loading="lazy"><figcaption>九个点数都算进</figcaption></figure>
+        <figure><img src="img/narrow.jpg" width="880" height="1120" alt="很窄的门，中间只有两个点数" loading="lazy"><figcaption>只有两个能进</figcaption></figure>
+      </div>
+      <p>第三张牌放在弹弓上，拉得越远，射得越多。牌飞到门口才翻面。撞到柱子就是 tiang：柱子倒，横幅塌，赔双倍。</p>
+      <button type="button" class="go" data-play="gate">射一门</button>
+    </div>
+  </article>
+
+  <article class="shot flip">
+    <img src="img/feel.jpg" width="880" height="1120" alt="灯光暗下来，手指摸过的牌背上浮出五个圆圈" loading="lazy">
+    <div>
+      <h3>麻将：先摸到，再看到</h3>
+      <p>手机竖着拿，手牌分两层摆。一张牌的宽度是排成一行时的 1.7 倍，长辈也看得清。</p>
+      <p>摸来的牌盖着。拇指摸到哪里，刻痕就浮到哪里，一会儿又消失。认出来了往上一推翻开；没用就甩出去；自摸就往下狠狠一拍。</p>
+      <button type="button" class="go" data-play="mahjong">摸一张</button>
+    </div>
+  </article>
+
+  <div class="cols">
+    <div><h3>桌上比的是瓜子</h3><p>每桌照旧只收固定台费。桌上用瓜子记分，瓜子最多的人赢下这一桌。不出现钱，也不用一路加注。</p></div>
+    <div><h3>大家一起洗牌</h3><p>还没做：几个人的手指同时洗同一堆牌，每个人划的动作都算进洗牌里，打完可以核对。同类游戏的评论里，约一成在抱怨发牌不公平。</p></div>
+    <div><h3>打完一手，番数点给你看</h3><p>已经做好：胡牌后，每一番亮在它所在的那几张牌上，一边亮一边加。打的时候也看得到自己现在有几番。</p></div>
+  </div>
+</div></section>
+
+<section class="band pink"><div class="in">
+  <h2>皮肤先试拍，再决定买不买</h2>
+  <article class="shot">
+    <img src="img/durian.jpg" width="880" height="1120" alt="一颗榴莲砸在麻将桌上，桌面裂开，牌全部跳起来" loading="lazy">
+    <div>
+      <ul class="rules">
+        <li><b>直接标马币。</b>牌背 RM 4.90，桌面 RM 9.90，拍桌特效 RM 12.90 到 14.90。不用先换宝石，也就没有用不完的零头。</li>
+        <li><b>先试再买。</b>每一样都能在桌上连声音一起试。买了没用过，24 小时内可以退。</li>
+        <li><b>没有抽奖，没有倒计时。</b>过年款每年都会回来。</li>
+        <li><b>别人的特效由你决定。</b>可以看完整的、短的，或者关掉。</li>
+        <li><b>皮肤不影响发牌。</b>每一类都有一个好看的免费款。</li>
+        <li><b>筹码永远买不到，</b>也换不到任何东西。</li>
+      </ul>
+      <button type="button" class="go" data-play="shop">去试拍桌</button>
+    </div>
+  </article>
+</div></section>
+<div class="tiles" aria-hidden="true"></div>
+
+<section class="band paper"><div class="in">
+  <h2>两件事要你去办，越早越好</h2>
+  <ol class="todo">
+    <li><h3>登记生意，开收款户口</h3><p>建议从 HitPay 开始：DuitNow QR、Touch ’n Go、GrabPay、ShopeePay、FPX、PayNow 一个户口都收。卖 RM 10，用 DuitNow QR 的手续费约 RM 0.12；Stripe 刷卡约 RM 1.30。它的条款不收赌博类生意，要先把完整的游戏名单写给他们，拿到书面同意。</p></li>
+    <li><h3>找三四个常打的人试规则</h3><p>每家规矩不同。我按多数来源定了默认，再给几个开关。三人麻将的杠怎么付、最后几张怎么算，资料最不一致。</p></li>
+  </ol>
+  <div class="never"><h3>一定不要碰的</h3><p>奖品、红包、抽奖、把分数换算成钱的功能。两个国家的法律都看“能不能赢到有价值的东西”，这几样一出现，游戏就变成赌博。</p></div>
+</div></section>
+<div class="tiles" aria-hidden="true"></div>
+
+<section class="band"><div class="in">
+  <h2>请你定两件事</h2>
+  <ol class="pick">
+    <li><h3>皮肤怎么收钱？</h3><p><b>我建议：直接标马币买。</b>你原来的规格是先充值宝石再买；宝石有些收款公司不收，还要处理余额和退款。</p></li>
+    <li><h3>app 叫什么名字？</h3><p><b>我建议：改成“过年开台”。</b>现在还叫锄大D，可是里面已经有 12 个游戏。</p></li>
+  </ol>
+  <p class="lead">在对话里回我就可以。</p>
+  <p class="fine">这一页的两个游戏和拍桌是样稿：牌局是安排好的，价格和数字是示例，对手不会动。iPhone 的网页不能震动，手感靠声音、光影和慢动作；安卓可以震。依据是 95 个本地网页、1,432 条应用商店评论和两国的法令条文，笔记都存在项目的 docs 文件夹里。</p>
+</div></section>
+</main>
+
+<div id="play" hidden>
+  <div id="flash"></div>
+  <div id="big" aria-live="polite"></div>
+  <div id="risk" hidden></div>
+  <div class="top">
+    <button type="button" id="close" aria-label="关掉，回到页面">关掉</button>
+    <span class="push"></span>
+    <span class="stat for-gate">罐里 <b id="pot">24</b></span>
+    <span class="stat for-gate">我的瓜子 <b id="mine">30</b></span>
+    <span class="stat for-mahjong" id="wants"></span>
+    <button type="button" id="mute" aria-pressed="false">声音开</button>
+  </div>
+  <div class="foot">
+    <p id="hint" aria-live="polite"></p>
+    <div><button type="button" class="go" id="act1"></button><button type="button" class="go" data-go="quiet" id="act2" hidden></button></div>
+    <div id="shelf" hidden></div>
+  </div>
+</div>
+<script>
+// The table takes a moment to arrive. Somebody who taps before it is there gets in as soon as it is.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-play]');
+  if (!b || window.ready) return;
+  window.earlyTap = b;
+  b.dataset.name ??= b.textContent;
+  b.textContent = '载入中…';
+});
+setTimeout(() => {
+  if (!window.ready) document.getElementById('late').hidden = false;
+}, 12000);
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

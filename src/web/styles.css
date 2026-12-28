@@ -1,0 +1,2245 @@
+/*
+ * Kopitiam table, Peranakan tiles.
+ * Peacock teal is the table. Ivory is anything printed: cards, type, fields.
+ * Kuih yellow marks what the player can do next. Nyonya pink only appears in the tiles.
+ */
+:root {
+  --teal: #0e5a57;
+  --teal-deep: #083e3c;
+  --teal-soft: #17706c;
+  --ivory: #fffbf0;
+  --ink: #17201f;
+  --pink: #e8527a;
+  --yellow: #f4c542;
+  --red: #c9252b;
+  --muted: rgb(255 251 240 / 0.72);
+  --line: rgb(255 251 240 / 0.22);
+
+  --font-ui: 'Avenir Next', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Segoe UI',
+    system-ui, sans-serif;
+  /* Until the first has arrived, the narrow one of an iPhone, and then of an Android phone. */
+  --font-display: 'Barlow Condensed', 'Avenir Next Condensed', 'sans-serif-condensed', 'PingFang SC', 'Noto Sans CJK SC',
+    'Microsoft YaHei', sans-serif;
+  --tile: 44px;
+  /* What the notch, the rounded corners and the home bar take from each side. */
+  --inset-top: env(safe-area-inset-top, 0px);
+  --inset-right: env(safe-area-inset-right, 0px);
+  --inset-bottom: env(safe-area-inset-bottom, 0px);
+  --inset-left: env(safe-area-inset-left, 0px);
+  /* The height that can be seen now, as the browser's bars come and go. */
+  --screen: 100dvh;
+  color-scheme: dark;
+}
+/* Opened from the home screen there are no bars, but an iPhone takes the height of its clock off the
+   measure above, or does not, depending on the page before. The full height is always right there. */
+@media (display-mode: standalone) {
+  :root {
+    --screen: 100vh;
+  }
+}
+:root:lang(zh-Hant) {
+  --font-ui: 'Avenir Next', 'PingFang TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Avenir Next Condensed', 'sans-serif-condensed', 'PingFang TC', 'Noto Sans CJK TC',
+    'Microsoft JhengHei', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+/* Dragging down on the table must not reload the page. Safari reads this from the root element. */
+html {
+  overscroll-behavior: none;
+}
+body {
+  margin: 0;
+  background: var(--teal-deep);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+h1,
+h2,
+p,
+ol,
+ul {
+  margin: 0;
+}
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+/* --- Tiles: the one loud thing --- */
+.tiles {
+  background-color: var(--ivory);
+  background-image:
+    radial-gradient(circle at 50% 50%, var(--yellow) 0 9%, var(--ivory) 9.5% 14%, var(--pink) 14.5% 25%, transparent 25.5%),
+    radial-gradient(circle at 0 0, var(--teal) 0 33%, transparent 33.5%),
+    radial-gradient(circle at 100% 0, var(--teal) 0 33%, transparent 33.5%),
+    radial-gradient(circle at 0 100%, var(--teal) 0 33%, transparent 33.5%),
+    radial-gradient(circle at 100% 100%, var(--teal) 0 33%, transparent 33.5%),
+    radial-gradient(circle at 50% 50%, transparent 0 46%, var(--teal-soft) 46.5% 50%, transparent 50.5%);
+  background-size: var(--tile) var(--tile);
+}
+
+/* --- Buttons and fields --- */
+.btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 90ms ease-out, opacity 120ms;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.btn-primary {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.btn-quiet {
+  background: transparent;
+  border-color: var(--line);
+}
+.btn-plain {
+  background: transparent;
+  color: var(--muted);
+  padding: 0 10px;
+}
+.btn-wide {
+  width: 100%;
+}
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ivory);
+}
+.icon {
+  width: 22px;
+  height: 22px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.field-label {
+  font-size: 14px;
+  color: var(--muted);
+}
+.field-note {
+  font-size: 14px;
+  color: var(--yellow);
+}
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ivory);
+  color: var(--ink);
+  font-size: 17px;
+}
+.input::placeholder {
+  color: rgb(23 32 31 / 0.45);
+}
+.input-code {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: 0.14em;
+}
+.input-code::placeholder {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+/* Drawn here: a browser's own box follows the dark theme and comes out as a black square. */
+.check input {
+  appearance: none;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  border-radius: 8px;
+  background: var(--ivory);
+}
+.check input:checked {
+  background: var(--yellow);
+}
+.check input:checked::after {
+  content: '';
+  width: 8px;
+  height: 14px;
+  margin-top: -4px;
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  rotate: 45deg;
+}
+.segmented {
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.22);
+}
+.segmented button {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+}
+.segmented button[aria-checked='true'] {
+  background: var(--ivory);
+  color: var(--ink);
+  font-weight: 600;
+}
+.lang-switch {
+  flex: none;
+}
+.lang-switch button {
+  min-width: 40px;
+  min-height: 34px;
+  padding: 0 8px;
+}
+.tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.25);
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tag-warn {
+  background: var(--pink);
+  color: var(--ivory);
+}
+
+/* --- Pages: welcome, lobby, waiting room, result --- */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: max(100%, var(--screen));
+  background: var(--teal);
+  padding-top: var(--inset-top);
+  padding-bottom: calc(32px + var(--inset-bottom));
+}
+/* Opened from the home screen, the phone writes its clock over the page. It needs something plain behind it. */
+.page::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: var(--inset-top);
+  background: var(--teal-deep);
+}
+.page:has(> .page-foot) {
+  padding-bottom: 0;
+}
+/* Whatever is brought into view must not end up behind the foot of the page. */
+html:has(.page-foot) {
+  scroll-padding-bottom: calc(100px + var(--inset-bottom));
+}
+html:has(.page-foot p) {
+  scroll-padding-bottom: calc(150px + var(--inset-bottom));
+}
+.page-centered {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding: 24px;
+  text-align: center;
+}
+.band {
+  flex: none;
+  height: var(--tile);
+  background-position: 50% 100%;
+}
+.page-body {
+  display: grid;
+  gap: 20px;
+  width: min(100%, 520px);
+  margin: 0 auto;
+  padding: 24px 20px 0;
+}
+/* Whatever is in them, they stay as wide as the page. It is the long name that gives way. */
+.page-body,
+.seats,
+.result-seats,
+.result-seats li {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* What to do next stays within reach of the thumb, and the rest fades out above it.
+   Safari paints its own toolbar in the colour of such a bar. One without a plain colour would have it
+   take what it sees most of there: the yellow of a wide button. */
+.page-foot,
+.sheet-actions {
+  position: sticky;
+  bottom: 0;
+  border-top: var(--fade) solid transparent;
+  background: var(--foot) padding-box;
+}
+.page-foot::before,
+.sheet-actions::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--fade)) 0 auto;
+  height: var(--fade);
+  background: linear-gradient(transparent, var(--foot));
+}
+.page-foot {
+  --foot: var(--teal);
+  --fade: 22px;
+  z-index: 5;
+  margin-top: auto;
+  padding: 4px 20px calc(16px + var(--inset-bottom));
+}
+.page-foot > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 480px);
+  margin: 0 auto;
+}
+.page-foot p {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.page-foot .btn {
+  flex: 1 0 auto;
+  min-height: 54px;
+}
+.page-foot .btn-primary {
+  flex-grow: 2.2;
+  font-size: 18px;
+}
+.page-foot p + .btn {
+  flex-grow: 0;
+}
+/* Beside two buttons there is no room left for words: they go above. */
+.page-foot > div:has(p + .btn + .btn) {
+  flex-wrap: wrap;
+}
+.page-foot p:has(+ .btn + .btn) {
+  flex-basis: 100%;
+}
+@media (max-width: 350px) {
+  .page-foot .btn {
+    padding-inline: 8px;
+  }
+}
+.page-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.stack {
+  display: grid;
+  gap: 14px;
+}
+.section {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+h2 {
+  font-size: 19px;
+  font-weight: 600;
+}
+.lead {
+  max-width: 34em;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.fine {
+  font-size: 14px;
+  color: var(--muted);
+}
+/* There for those who listen and for keys, and not to be seen: the picture says the same. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.fine[data-bad] {
+  color: var(--yellow);
+}
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  /* Its size is with the first page, in screens/welcome.css. */
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.wordmark-sub {
+  margin-top: 6px;
+  font-size: 17px;
+  color: var(--muted);
+}
+.greeting {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.chips-line {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 30px;
+  line-height: 1.2;
+  color: var(--yellow);
+}
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.chips-row .btn {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+.rules summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--muted);
+  list-style: none;
+  cursor: pointer;
+}
+.rules summary::-webkit-details-marker {
+  display: none;
+}
+.rules-change {
+  flex: none;
+  color: var(--ivory);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 5px;
+}
+.rules > .stack {
+  padding-top: 8px;
+}
+.join-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 10px;
+}
+
+/* --- The player's own table, and what has become theirs --- */
+.my-table {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 5px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ivory);
+  color: var(--ink);
+  text-align: left;
+  transition: transform 110ms ease-out;
+}
+.my-table:active {
+  transform: scale(0.98);
+}
+.my-table-text {
+  display: grid;
+}
+.my-table-text strong {
+  font-size: 20px;
+  line-height: 1.3;
+}
+.my-table-text span {
+  font-size: 14px;
+}
+.look-picture {
+  position: relative;
+  display: block;
+  height: 88px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--teal-soft) 50% 50% / cover;
+}
+.look-picture img {
+  position: absolute;
+  top: 14px;
+  left: 24px;
+  height: 78px;
+  border-radius: 5px;
+  rotate: -9deg;
+  box-shadow: 0 3px 7px rgb(0 0 0 / 0.45);
+}
+.look-picture img + img {
+  left: 47px;
+  top: 18px;
+  rotate: 7deg;
+}
+.move-button {
+  justify-self: start;
+  margin-left: -10px;
+}
+.move-code {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(26px, 8.4vw, 42px);
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  color: var(--yellow);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.got-card {
+  display: grid;
+  grid-template: 'picture text text' 'later later look' / 66px minmax(0, 1fr) auto;
+  gap: 10px 12px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--ivory);
+  color: var(--ink);
+  animation: got 420ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+@keyframes got {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+.got-picture {
+  grid-area: picture;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--teal-soft);
+}
+.got-picture img {
+  max-width: 100%;
+  max-height: 58px;
+  border-radius: 5px;
+}
+.got-card p {
+  grid-area: text;
+  display: grid;
+}
+.got-card strong {
+  font-size: 18px;
+  line-height: 1.3;
+}
+.got-card .btn {
+  min-height: 46px;
+}
+.got-card .btn-quiet {
+  grid-area: later;
+  justify-self: start;
+  border-color: transparent;
+  color: rgb(23 32 31 / 0.7);
+}
+.got-card .btn-primary {
+  grid-area: look;
+}
+
+/* --- Picking a game --- */
+.lobby .chips-row {
+  margin-top: -8px;
+}
+.pick-title {
+  font-size: 23px;
+}
+.posters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+/* Printed like the label of a matchbox: a picture, and under it on the same paper what it is. */
+.poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ivory);
+  color: var(--ink);
+  text-align: left;
+  transition: transform 110ms ease-out;
+}
+.poster:active {
+  transform: scale(0.97);
+}
+.poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 10px;
+}
+.poster-text {
+  display: grid;
+  gap: 1px;
+  padding: 7px 8px 6px;
+}
+.poster-text strong {
+  font-size: 21px;
+  line-height: 1.25;
+}
+.game-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  font-size: 13.5px;
+}
+.host-head {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.host-head img {
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.host-title {
+  font-size: 25px;
+}
+.over-title strong {
+  margin-right: 6px;
+  color: var(--ivory);
+  font-size: 16px;
+}
+.howto-list {
+  display: grid;
+  gap: 14px;
+}
+.howto-list li {
+  display: grid;
+  gap: 2px;
+}
+.howto-list strong {
+  color: var(--yellow);
+  font-size: 18px;
+}
+.table-loading {
+  display: grid;
+  place-content: center;
+  height: var(--screen);
+  background: #062f2d;
+  font-size: 17px;
+}
+/* One line of buttons, however much there is to choose above them. */
+.host-sheet .sheet-actions {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+@media (min-width: 560px) {
+  .page-body.lobby {
+    width: min(100%, 760px);
+  }
+  .posters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* On its side a phone has no height to spare: what would stand below goes beside. */
+@media (min-width: 560px) and (max-height: 430px) {
+  .howto-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .howto-list strong {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .host-head {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+  .host-head img {
+    width: 58px;
+    height: 58px;
+  }
+  .host-title {
+    font-size: 20px;
+  }
+}
+
+.over-title {
+  font-size: 14px;
+  color: var(--muted);
+}
+/* Six wide letters fill a phone from side to side, so the code has a line of its own. */
+.room-top {
+  display: grid;
+  grid-template: 'round langs' 'code code' / 1fr auto;
+  align-items: end;
+}
+.room-top .code-title {
+  grid-area: code;
+}
+.room-top .lang-switch {
+  grid-area: langs;
+}
+@media (min-width: 560px) {
+  .room-top {
+    grid-template: 'round langs' 'code langs' / 1fr auto;
+    align-items: start;
+  }
+}
+.code-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 60px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  /* Nobody sees the space after the last letter, so it may stick out. */
+  margin-right: -0.1em;
+}
+.seats {
+  display: grid;
+  gap: 8px;
+}
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.2);
+}
+.seat-row[data-empty] {
+  background: transparent;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+}
+.seat-number {
+  width: 22px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--muted);
+}
+.seat-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.result-title {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.result-chips {
+  font-size: 18px;
+  font-weight: 600;
+}
+.result-chips[data-up] {
+  color: var(--yellow);
+}
+.result-seats {
+  display: grid;
+  gap: 10px;
+}
+.result-seats li {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.2);
+}
+.result-seats li[data-winner] {
+  background: var(--ivory);
+  color: var(--ink);
+}
+.result-seats li[data-winner] .tag {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.result-seat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.result-hand {
+  /* A whole hand, each card half under the next, is seven cards wide. */
+  --cw: min(44px, (100vw - 68px) / 7);
+  display: flex;
+  padding-right: calc(var(--cw) * 0.5);
+}
+.result-hand .card {
+  margin-right: calc(var(--cw) * -0.5);
+}
+
+/* --- Cards --- */
+.card {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--cw);
+  height: calc(var(--cw) * 1.42);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--cw) * 0.085);
+  background: var(--ivory);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.face[data-red] {
+  color: var(--red);
+}
+.index {
+  position: absolute;
+  top: calc(var(--cw) * 0.05);
+  left: calc(var(--cw) * 0.045);
+  display: grid;
+  justify-items: center;
+  width: calc(var(--cw) * 0.21);
+}
+.index-flip {
+  top: auto;
+  left: auto;
+  right: calc(var(--cw) * 0.045);
+  bottom: calc(var(--cw) * 0.05);
+  transform: rotate(180deg);
+}
+.rank {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--cw) * 0.3);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+}
+.suit {
+  display: block;
+  fill: currentColor;
+}
+.index .suit {
+  width: calc(var(--cw) * 0.17);
+  height: calc(var(--cw) * 0.17);
+  margin-top: calc(var(--cw) * 0.015);
+}
+.pip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--cw) * 0.42);
+  transform: translate(-50%, -50%);
+}
+.back {
+  border: calc(var(--cw) * 0.06) solid var(--ivory);
+  background-color: var(--ivory);
+  background-image:
+    radial-gradient(circle at 50% 50%, var(--yellow) 0 12%, transparent 13%),
+    radial-gradient(circle at 0 0, var(--pink) 0 34%, transparent 35%),
+    radial-gradient(circle at 100% 0, var(--pink) 0 34%, transparent 35%),
+    radial-gradient(circle at 0 100%, var(--pink) 0 34%, transparent 35%),
+    radial-gradient(circle at 100% 100%, var(--pink) 0 34%, transparent 35%);
+  background-size: calc(var(--cw) * 0.44) calc(var(--cw) * 0.44);
+  background-color: var(--teal-soft);
+}
+
+/* --- The table --- */
+.table {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: var(--screen);
+  background: var(--teal-deep);
+  /* Clipped, not hidden: a hidden box can still be scrolled sideways by the browser, dragging the whole table off. */
+  overflow: clip;
+  /* Two thumbs are on a table all the time: together they must not zoom the page. A sheet can still be scrolled. */
+  touch-action: pan-x pan-y;
+  /* A finger resting on the table must not select its words or raise the copy menu. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.bar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--inset-top) calc(4px + var(--inset-right)) 0 calc(14px + var(--inset-left));
+  background: var(--teal-deep);
+}
+/* One line high: the round goes to a second one, out of sight, when there is no room for it beside the code. */
+.bar-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  overflow: hidden;
+}
+.bar-code {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 23px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+}
+.bar-round {
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.bar-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 4px 0 10px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--yellow);
+  white-space: nowrap;
+}
+/* A game token: the same rosette as the tiles. */
+.bar-chips::before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  border: 3px dotted var(--teal-deep);
+  border-radius: 50%;
+  background: var(--yellow);
+}
+.table-rim {
+  --tile: 10px;
+  position: relative;
+  z-index: 3;
+  height: 10px;
+}
+
+/*
+ * The table as it looks from the player's own seat: the top lies away from them, the other three
+ * hands stand around it, and their own hand is held up close below. Nobody is a name plate in a corner.
+ *
+ * How much of the table a phone shows depends on the browser's own bars, so nothing here is sized from
+ * the screen. Everything is sized from the table itself, and each thing has its own part of it: the
+ * other hands at the far side, the cards in play in the middle, and a line at the foot to say whose they are.
+ */
+.felt {
+  position: relative;
+  min-height: 0;
+  container: felt / size;
+  perspective: 820px;
+  perspective-origin: 50% 12%;
+  /* The table goes on under the player's hand. This shows where the swaying table top lifts off the lower edge. */
+  background: linear-gradient(to top, var(--teal-soft) 24px, transparent 24px);
+}
+/* The player's own cards fly over the hand they come from, not behind it. */
+.table[data-flying] .felt {
+  z-index: 2;
+}
+.scene {
+  /* Width of one card in another player's hand, and the height of that hand with its tag. */
+  --rival: clamp(20px, min(9.4cqw, 13.5cqh), 66px);
+  --rival-block: calc(var(--rival) * 1.47 + 30px);
+  --side-top: max(13cqh, 32px);
+  --foot: 26px;
+  /* On a narrow table the two side hands reach towards the middle, so the cards in play lie below them. */
+  --pile-top: calc(var(--side-top) + var(--rival-block) + 7px);
+  --pile-room: calc(100cqh - var(--foot) - var(--pile-top));
+  --played: clamp(40px, min(26cqw, var(--pile-room) / 1.34), 190px);
+  position: absolute;
+  inset: 0;
+  /* Flat on purpose: in a shared 3D space the browser cuts things that pass through each other, and the cards
+     lying back would lose their far half behind the table top. Each card in play has a depth of its own. */
+  transform-origin: 50% 100%;
+  /* Leaning the device swings the whole table a little, the way the view shifts when a head moves. */
+  transform: rotateY(calc(var(--lean, 0) * 5deg));
+}
+/* The table top. Its far edge curves behind the other hands. Towards the player it goes on under their own. */
+.mat {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  top: calc(var(--rival-block) - 26px);
+  bottom: 0;
+  border: 4px solid #5f8152;
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / clamp(56px, 36cqh, 300px) clamp(56px, 36cqh, 300px) 0 0;
+  background:
+    radial-gradient(ellipse 44% 34cqh at 50% calc(var(--pile-room) * 0.62), rgb(255 251 240 / 0.17), transparent),
+    var(--teal-soft);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(244 197 66 / 0.55),
+    inset 0 14px 26px rgb(4 31 30 / 0.35),
+    0 -2px 0 rgb(255 251 240 / 0.22),
+    0 -14px 34px rgb(0 0 0 / 0.35);
+}
+/* Another cloth. It goes on under the player's own hand, in one colour there, so that what is written stays easy to read. */
+.table[data-cloth='news'] {
+  --under: #675a3e;
+}
+.table[data-cloth='plastic'] {
+  --under: #96182a;
+}
+.table[data-cloth='tiles'] {
+  --under: #34564d;
+}
+.table[data-cloth='marble'] {
+  --under: #5a5f5f;
+}
+.table[data-cloth] .mat {
+  background:
+    radial-gradient(ellipse 44% 34cqh at 50% calc(var(--pile-room) * 0.62), rgb(255 251 240 / 0.16), transparent),
+    linear-gradient(rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.12) 55%, var(--under) 98%),
+    var(--cloth) 50% 0 / 100% 100%;
+}
+.table[data-cloth] .felt {
+  background: linear-gradient(to top, var(--under) 24px, transparent 24px);
+}
+.table[data-cloth] .me {
+  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.26) 42%), var(--under);
+}
+/* Slams and celebrations on a flat page. Fingers go through them. */
+.effect-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+.effect-layer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.effect-layer canvas[hidden] {
+  /* It keeps its size, so that it is there at once when it is needed. */
+  display: block;
+  visibility: hidden;
+}
+.rival {
+  --cw: var(--rival);
+  --ch: calc(var(--cw) * 1.42);
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.rival[data-place='top'] {
+  left: 50%;
+  top: 2px;
+  translate: -50% 0;
+}
+.rival[data-place='left'] {
+  left: calc(4px + var(--inset-left));
+  top: var(--side-top);
+}
+.rival[data-place='right'] {
+  right: calc(4px + var(--inset-right));
+  top: var(--side-top);
+}
+/* Only their cards fall into shadow: what they say and how many cards they hold stays clear. */
+.rival-hand {
+  transition: filter 240ms, scale 320ms cubic-bezier(0.2, 1.3, 0.3, 1);
+}
+.rival:not([data-turn]) .rival-hand {
+  filter: brightness(0.74) saturate(0.8);
+}
+/* Whoever is to play leans in. The tag keeps its size, so it never meets the next one. */
+.rival[data-turn] .rival-hand {
+  scale: 1.12;
+}
+.rival[data-away] {
+  opacity: 0.55;
+}
+.rival-hand {
+  position: relative;
+  width: calc(var(--cw) * 3.3);
+  height: calc(var(--ch) * 1.34);
+  transform-origin: 50% 0;
+}
+/* The two at the sides are seen edge-on, turned towards the middle of the table. */
+.rival[data-place='left'] .rival-hand {
+  justify-self: start;
+  transform: perspective(420px) rotateY(36deg);
+  transform-origin: 0 50%;
+  margin-right: calc(var(--cw) * -0.6);
+}
+.rival[data-place='right'] .rival-hand {
+  justify-self: end;
+  transform: perspective(420px) rotateY(-36deg);
+  transform-origin: 100% 50%;
+  margin-left: calc(var(--cw) * -0.6);
+}
+.rival-card {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--cw);
+  height: var(--ch);
+  margin-left: calc(var(--cw) / -2);
+  border-radius: calc(var(--cw) * 0.1);
+  transform-origin: 50% 150%;
+  transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * min(7deg, 88deg / var(--n))));
+  box-shadow: -1px 0 2px rgb(0 0 0 / 0.4);
+  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.rival[data-turn] .rival-card {
+  box-shadow: -1px 0 2px rgb(0 0 0 / 0.4), 0 0 0 1.5px var(--yellow);
+}
+/* A back that somebody has chosen, painted with its own white edge. */
+.rival-card[data-painted] {
+  border: 0;
+  background: var(--back) 50% 50% / 100% 100%;
+}
+/* What they call out as they play, the way people do at a real table. */
+.rival-says {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  z-index: 3;
+  translate: -50% 4px;
+  padding: 3px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--ivory);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+  animation: says 1500ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.rival[data-place='top'] .rival-says {
+  bottom: auto;
+  top: 100%;
+  translate: -50% 4px;
+  border-radius: 4px 14px 14px 14px;
+}
+.rival[data-place='left'] .rival-says {
+  left: 8px;
+  translate: 0 4px;
+}
+.rival[data-place='right'] .rival-says {
+  left: auto;
+  right: 8px;
+  translate: 0 4px;
+  border-radius: 14px 14px 4px 14px;
+}
+@keyframes says {
+  from {
+    scale: 0.5;
+    opacity: 0;
+  }
+  14%,
+  80% {
+    scale: 1;
+    opacity: 1;
+  }
+  to {
+    scale: 0.9;
+    opacity: 0;
+  }
+}
+/* On a wide table the cards in play lie between the two side hands, straight below the far one. */
+@container felt (min-width: 560px) {
+  .scene {
+    --pile-top: calc(var(--rival-block) + 9px);
+  }
+  .rival[data-place='top'] .rival-says {
+    left: calc(100% + 8px);
+    top: auto;
+    bottom: 0;
+    translate: 0 0;
+    border-radius: 14px 14px 14px 4px;
+  }
+}
+/* Whose hand it is. On a person's turn the same disc counts their seconds. */
+.rival-face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--pink);
+  color: var(--ivory);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+.rival[data-place='top'] .rival-face {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.rival[data-place='right'] .rival-face {
+  background: #6fc3b2;
+  color: var(--ink);
+}
+.rival[data-turn] .rival-face {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.rival-face[data-clock] {
+  background: var(--ink);
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+.rival[data-place] .rival-face[data-clock] {
+  background: var(--ink);
+  color: var(--ivory);
+}
+/* How many cards are left, large, and whose they are. */
+.rival-tag {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: min(34cqw, 260px);
+  height: 28px;
+  margin-top: calc(var(--ch) * -0.3);
+  padding: 0 9px 0 8px;
+  border-radius: 999px;
+  background: rgb(4 31 30 / 0.92);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 200ms, color 200ms;
+}
+.rival[data-place='top'] .rival-tag {
+  max-width: min(39cqw, 260px);
+}
+.rival[data-place='left'] .rival-tag {
+  justify-self: start;
+}
+.rival[data-place='right'] .rival-tag {
+  justify-self: end;
+}
+.rival[data-turn] .rival-tag {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.rival-count {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1;
+}
+/* One or two cards from going out: everyone at the table should be watching them. */
+.rival-count[data-few] {
+  color: var(--pink);
+}
+.rival[data-turn] .rival-count[data-few] {
+  color: var(--red);
+}
+.rival-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+.seat-pass {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--ivory);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  animation: pop 220ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+/* Laid across their cards, so the tag below keeps its width. */
+.rival .seat-pass {
+  position: absolute;
+  top: calc(var(--ch) * 0.42);
+  z-index: 1;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* A phone on its side with several tabs open leaves very little height. The far player's tag then stands beside
+   their hand, on the side where the bar has more room, and the cards in play get the line it took. */
+@container felt (min-width: 560px) and (max-height: 165px) {
+  .scene {
+    --pile-top: calc(var(--rival) * 1.9 + 9px);
+  }
+  .rival[data-place='top'] .rival-tag {
+    position: absolute;
+    top: 5px;
+    right: calc(100% + 6px);
+    max-width: calc(50cqw - var(--inset-left) - var(--rival) * 1.65 - 166px);
+    margin-top: 0;
+  }
+  /* On the table below their name, beside the cards in play. */
+  .rival[data-place='top'] .rival-says {
+    left: auto;
+    right: calc(50% + var(--played) * 1.3 + 14px);
+    top: calc(100% - 2px);
+    bottom: auto;
+    border-radius: 14px 4px 14px 14px;
+  }
+}
+
+/* The cards in play, in the part of the table kept for them. This has no size: it is the point they lie around. */
+.pile {
+  --cw: var(--played);
+  position: absolute;
+  left: 50%;
+  /* A little above the middle: what lies nearer the eye looks bigger, so cards reach further down than up. */
+  top: calc(var(--pile-top) + var(--pile-room) * 0.46);
+}
+.pile-play {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: filter 240ms, transform 380ms cubic-bezier(0.5, 0, 0.8, 0.4), opacity 380ms;
+}
+.pile-play .card {
+  position: absolute;
+  left: calc(var(--cw) * -0.5);
+  top: calc(var(--cw) * -0.71);
+  /* Lying back on the table. `flight.ts` brings cards to exactly this place. */
+  transform: perspective(820px) rotateX(48deg) translate(calc(var(--cw) * var(--shift-x)), calc(var(--cw) * var(--shift-y)))
+    rotate(var(--tilt)) translateX(calc(var(--cw) * var(--along)));
+  box-shadow: -2px 2px 6px rgb(0 0 0 / 0.35);
+}
+/* Lying flat and further off, a card needs a larger corner to be read as easily as one in the hand. */
+.pile-play .index {
+  width: calc(var(--cw) * 0.31);
+}
+.pile-play .rank {
+  font-size: calc(var(--cw) * 0.41);
+}
+.pile-play .index .suit {
+  width: calc(var(--cw) * 0.22);
+  height: calc(var(--cw) * 0.22);
+}
+.pile-play:not([data-top]) {
+  filter: brightness(0.58) saturate(0.7);
+}
+.pile[data-sweep] .pile-play {
+  transform: translate(var(--sweep-x), var(--sweep-y)) scale(0.35);
+  opacity: 0;
+}
+.trick-caption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 1px;
+  z-index: 2;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 140ms;
+}
+/* It says whose cards these are once they lie there, not while they fly past it. */
+.table[data-flying] .trick-caption {
+  opacity: 0;
+}
+
+/* --- The player's side of the table --- */
+.me {
+  --cw: 88px;
+  /* Room above the hand for a picked card to rise into. */
+  --lift: calc(var(--cw) * 0.27);
+  /* How far down the cards can be seen. Below that they are in the player's fist, behind the rail. */
+  --show: clamp(calc(var(--cw) * 0.78), calc(var(--screen) * 0.44 - 131px), var(--cw));
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.22) 42%), var(--teal-soft);
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 calc(14px + var(--inset-right)) 0 calc(14px + var(--inset-left));
+}
+.status-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The moment the turn arrives, the line steps forward once. */
+.me[data-turn] .status-text {
+  animation: nudge 420ms cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  transform-origin: 0 50%;
+}
+@keyframes nudge {
+  from {
+    transform: scale(0.9);
+    opacity: 0.4;
+  }
+}
+.me:not([data-turn]) .status-text {
+  font-weight: 400;
+  color: var(--muted);
+}
+.status-text[data-tone='ready'] {
+  color: var(--ivory);
+}
+.status-text[data-tone='bad'] {
+  color: var(--yellow);
+}
+/* A no shakes its head. */
+.me .status-text[data-remark] {
+  font-weight: 700;
+  color: var(--yellow);
+  animation: shake 320ms ease-out both;
+}
+@keyframes shake {
+  20% {
+    transform: translateX(-7px);
+  }
+  45% {
+    transform: translateX(6px);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+}
+/* Only worth saying when the network is slow. */
+.me .status-text[data-late] {
+  animation: late 1ms 700ms both;
+}
+@keyframes late {
+  from {
+    opacity: 0;
+  }
+}
+.status-clock {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--yellow);
+  white-space: nowrap;
+}
+.clock-bar {
+  height: 3px;
+  background: rgb(0 0 0 / 0.25);
+}
+.clock-bar span {
+  display: block;
+  height: 100%;
+  background: var(--yellow);
+  transform-origin: 0 50%;
+  transition: transform 200ms linear;
+}
+.clock-bar span[data-low] {
+  background: var(--pink);
+}
+
+.fan-space {
+  min-width: 0;
+}
+.fan {
+  position: relative;
+  isolation: isolate;
+  /* The component sets the width: a hand stays a few cards wide however big the screen is. */
+  width: 100%;
+  height: calc(var(--lift) + var(--show));
+  margin: 0 auto;
+  touch-action: none;
+  cursor: grab;
+}
+.fan-card {
+  position: absolute;
+  left: 0;
+  top: var(--lift);
+  /* Turned about its top edge: the corner with the rank stays where the layout put it, on the screen,
+     and the feet of the cards gather towards the grip. */
+  transform-origin: 50% 0;
+  will-change: transform;
+  box-shadow: -3px 0 7px rgb(0 0 0 / 0.3);
+  cursor: inherit;
+}
+.fan.settling .fan-card {
+  transition: transform 280ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+/* Cards away from the focus fall into shadow. */
+.fan-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #041f1e;
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+/* A band of light that travels across the hand with the focus. */
+.fan-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 32%, rgb(255 255 255 / 0.75) 50%, transparent 68%);
+  background-size: 320% 100%;
+  background-position: calc(100% - var(--sheen, 0.5) * 100%) 0;
+  opacity: calc(var(--clarity, 0) * 0.42);
+  pointer-events: none;
+}
+.fan-card[aria-pressed='true'] {
+  box-shadow: -3px 0 7px rgb(0 0 0 / 0.3), 0 0 0 3px var(--yellow);
+}
+
+/* What the hands can do here. Only where there is height to spare: the table comes first. */
+.hint {
+  display: none;
+  height: 22px;
+  padding: 0 calc(14px + var(--inset-right)) 0 calc(14px + var(--inset-left));
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--muted);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .hint {
+    font-size: 13px;
+  }
+  /* The longest name with the longest thing to say about it. */
+  .status-text {
+    font-size: 16px;
+  }
+}
+@media (min-height: 700px) {
+  .hint {
+    display: block;
+  }
+}
+
+/* The rail the hand rests in: the whole hand at a glance, and the buttons, both under the thumbs. */
+.rail {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 7px calc(8px + var(--inset-right)) calc(8px + var(--inset-bottom)) calc(8px + var(--inset-left));
+  background: var(--teal-deep);
+  box-shadow: 0 -1px 0 rgb(255 251 240 / 0.12), 0 -10px 18px rgb(0 0 0 / 0.35);
+}
+/* No wider than its cards: the bracket below and a finger that slides along it both go by its width. */
+.hand-map {
+  position: relative;
+  display: flex;
+  width: min(100%, var(--cards, 13) * 46px);
+  margin: 0 auto;
+  padding-bottom: 5px;
+  touch-action: none;
+}
+/* A bracket under the five cards that are open in the hand above: it slides along as the hand is turned. */
+.map-window {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(100% / var(--cards, 13) * min(5, var(--cards, 13)));
+  height: 3px;
+  border-radius: 2px;
+  background: var(--yellow);
+  translate: calc(clamp(0, var(--focus, 2) - 2, max(0, var(--cards, 13) - 5)) * 100% / min(5, var(--cards, 13))) 0;
+}
+.map-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 44px;
+  margin: 0 1px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+}
+.map-chip .suit {
+  width: 11px;
+  height: 11px;
+  margin-top: 2px;
+}
+.map-chip[data-red] {
+  color: var(--red);
+}
+.map-chip[data-on] {
+  box-shadow: 0 0 0 2px var(--yellow);
+  translate: 0 -3px;
+}
+.actions {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr 1.4fr;
+  gap: 6px;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.actions .btn {
+  padding: 0 8px;
+}
+
+/* Wide enough to lay the whole hand open: there is nothing left for the overview to add. */
+@media (min-width: 560px) {
+  .hand-map {
+    display: none;
+  }
+}
+
+/*
+ * A phone held sideways. There is hardly any height, so the bar floats in the corners of the table and
+ * the buttons stand on either side of the hand, where the thumbs already are.
+ */
+@media (max-height: 480px) and (min-width: 560px) {
+  .table {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .table-rim {
+    display: none;
+  }
+  .bar {
+    position: absolute;
+    inset: 0 0 auto;
+    background: none;
+    pointer-events: none;
+  }
+  .bar button {
+    pointer-events: auto;
+  }
+  /* The far player's name may stand right beside it. */
+  .bar-where {
+    max-width: 146px;
+    margin-right: auto;
+  }
+  .scene {
+    --side-top: 42px;
+    --foot: 22px;
+  }
+  /* Above their hands is the bar. Below them there is free table. */
+  .rival[data-place='left'] .rival-says,
+  .rival[data-place='right'] .rival-says {
+    top: 100%;
+    bottom: auto;
+    border-radius: 4px 14px 14px 14px;
+  }
+  .rival[data-place='right'] .rival-says {
+    border-radius: 14px 4px 14px 14px;
+  }
+  .me {
+    --show: calc(var(--cw) * 1.16);
+    grid-template: 'status status status' 24px 'clock clock clock' 3px 'sort fan hint' 1fr 'pass fan play' 1fr / 104px minmax(0, 1fr) 104px;
+    column-gap: 8px;
+    padding: 0 calc(8px + var(--inset-right)) 0 calc(8px + var(--inset-left));
+  }
+  .status {
+    grid-area: status;
+    justify-content: center;
+    height: 24px;
+    padding: 0;
+  }
+  .status-text {
+    flex: 0 1 auto;
+    font-size: 15px;
+  }
+  .clock-bar {
+    grid-area: clock;
+  }
+  .fan-space {
+    grid-area: fan;
+  }
+  .rail,
+  .actions {
+    display: contents;
+  }
+  .actions .btn {
+    align-self: end;
+    min-height: 42px;
+    margin-bottom: 4px;
+  }
+  .actions .btn-pass,
+  .actions .btn-play {
+    margin-bottom: max(6px, var(--inset-bottom));
+  }
+  .btn-sort {
+    grid-area: sort;
+  }
+  .btn-pass {
+    grid-area: pass;
+  }
+  .btn-hint {
+    grid-area: hint;
+  }
+  .btn-play {
+    grid-area: play;
+  }
+}
+
+/* --- Sheets and toasts --- */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  align-items: end;
+  background: rgb(0 0 0 / 0.5);
+  animation: fade 160ms ease-out both;
+}
+.sheet {
+  --below: 22px;
+  /* A column, not a grid: what sticks inside a grid cannot leave its own row. */
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(100%, 520px);
+  max-height: calc(var(--screen) - var(--inset-top) - 8px);
+  margin: 0 auto;
+  padding: 22px 20px 0;
+  overflow-y: auto;
+  /* Whatever is brought into view must not end up behind the button at the foot. */
+  scroll-padding-bottom: calc(76px + var(--below) + var(--inset-bottom));
+  overscroll-behavior: contain;
+  border-radius: 20px 20px 0 0;
+  background: var(--teal-deep);
+  animation: rise 240ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.sheet > * {
+  flex: none;
+}
+/* The way out stays in reach however little of the rest fits on the screen. */
+.sheet-actions {
+  --foot: var(--teal-deep);
+  --fade: 14px;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  margin-top: calc(-1 * var(--fade));
+  padding-bottom: calc(var(--below) + var(--inset-bottom));
+}
+.settings {
+  display: grid;
+  gap: 16px;
+}
+.settings > .field > p {
+  margin-top: 2px;
+}
+.howto {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+.toasts {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(60px + var(--inset-top));
+  z-index: 60;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.toast {
+  max-width: 420px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--ivory);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+  pointer-events: auto;
+  animation: rise 200ms ease-out both;
+}
+.toast-error {
+  border-left: 6px solid var(--pink);
+}
+.toast-good {
+  border-left: 6px solid var(--yellow);
+}
+
+/* --- Tablets and wider --- */
+@media (min-width: 700px) and (min-height: 560px) {
+  .scene {
+    --rival-block: calc(var(--rival) * 1.47 + 38px);
+    --foot: 32px;
+  }
+  .rival-tag {
+    gap: 7px;
+    height: 36px;
+    padding: 0 13px 0 11px;
+  }
+  .rival-face {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+  .rival-face[data-clock] {
+    font-size: 20px;
+  }
+  .rival-count {
+    font-size: 29px;
+  }
+  .rival-name,
+  .seat-pass {
+    font-size: 16px;
+  }
+  .rival-says {
+    font-size: 19px;
+  }
+  .trick-caption {
+    font-size: 18px;
+    line-height: 30px;
+  }
+  .status {
+    height: 40px;
+  }
+  .status-text {
+    font-size: 21px;
+  }
+  .status-clock {
+    font-size: 25px;
+  }
+  .hint {
+    font-size: 16px;
+  }
+  .actions .btn {
+    min-height: 54px;
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+  /* What is said for a moment and then goes has to stay its moment, or nobody has read it. It stands still meanwhile. */
+  .rival-says {
+    animation: stay 1500ms linear both !important;
+  }
+  /* A picture that went round a thousand times a second would flicker. Each stands at what it shows. */
+  .howto-pic,
+  .howto-pic i {
+    animation: none !important;
+  }
+  .howto-pic[data-step='pick'] i:nth-child(2) {
+    translate: 0 -12px;
+  }
+  .howto-pic[data-step='play'] i:nth-child(2) {
+    translate: 0 -24px;
+  }
+  /* The table does not swing with the phone. Still a transform: what lies on the table is stacked as ever. */
+  .scene {
+    transform: rotateY(0deg);
+  }
+}
+@keyframes stay {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* --- How to play --- */
+.icon-text {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+}
+.howto-title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1;
+}
+.howto-steps {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.howto-steps li {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+.howto-steps strong {
+  display: block;
+  font-size: 18px;
+}
+.howto-more {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.howto-pic {
+  position: relative;
+  width: 72px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--teal-soft);
+  overflow: hidden;
+}
+.howto-pic i {
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  width: 26px;
+  height: 38px;
+  margin-left: -13px;
+  border-radius: 4px;
+  background: var(--ivory);
+  box-shadow: -1px 0 2px rgb(0 0 0 / 0.35);
+  transform-origin: 50% 130%;
+}
+.howto-pic i:nth-child(1) {
+  transform: rotate(-22deg);
+}
+.howto-pic i:nth-child(3) {
+  transform: rotate(22deg);
+}
+.howto-pic[data-step='look'] {
+  animation: howto-look 2200ms ease-in-out infinite;
+}
+.howto-pic[data-step='look'] i:nth-child(2) {
+  box-shadow: 0 0 0 2px var(--yellow);
+}
+@keyframes howto-look {
+  0%,
+  100% {
+    box-shadow: inset 10px 0 0 rgb(255 251 240 / 0.14);
+  }
+  50% {
+    box-shadow: inset -10px 0 0 rgb(255 251 240 / 0.14);
+  }
+}
+.howto-pic[data-step='pick'] i:nth-child(2) {
+  box-shadow: 0 0 0 2px var(--yellow);
+  animation: howto-pick 1800ms ease-in-out infinite;
+}
+@keyframes howto-pick {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  40%,
+  70% {
+    translate: 0 -12px;
+  }
+}
+.howto-pic[data-step='play'] i:nth-child(2) {
+  animation: howto-play 1800ms cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+@keyframes howto-play {
+  0%,
+  20% {
+    translate: 0 -10px;
+    opacity: 1;
+  }
+  70%,
+  100% {
+    translate: 0 -64px;
+    opacity: 0;
+  }
+}
+
+/* --- Something the table has to say once --- */
+.notice {
+  position: absolute;
+  z-index: 4;
+  top: calc(60px + var(--inset-top));
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ivory);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+}
+.notice p {
+  flex: 1;
+}
+.chip-button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--teal);
+  color: var(--ivory);
+  font-weight: 600;
+}
+
+/* --- Pages and sheets on other shapes of screen --- */
+@media (max-width: 359px) {
+  .code-title {
+    font-size: 42px;
+    letter-spacing: 0.05em;
+  }
+}
+/* A phone on its side: little height, plenty of width. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .band {
+    --tile: 22px;
+  }
+  .page-body {
+    gap: 14px;
+    padding-top: 16px;
+  }
+  .page-foot {
+    --fade: 20px;
+    padding-top: 0;
+    padding-bottom: calc(10px + var(--inset-bottom));
+  }
+  .page-foot .btn {
+    min-height: 48px;
+  }
+  .sheet {
+    --below: 14px;
+    gap: 12px;
+    width: min(100% - 2 * max(var(--inset-left), var(--inset-right)), 760px);
+    padding-top: 16px;
+  }
+  .settings {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 12px 24px;
+  }
+  /* All of it has to be in sight at once: the picture beside its heading, and the word on motion beside the title. */
+  .howto {
+    position: relative;
+    gap: 14px;
+  }
+  .howto-title {
+    font-size: 26px;
+  }
+  .howto > .field-note {
+    position: absolute;
+    top: -6px;
+    right: 0;
+    width: calc(100% - 220px);
+    text-align: right;
+  }
+  .howto-steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .howto-steps li {
+    grid-template-columns: auto 1fr;
+    align-content: start;
+    gap: 6px 10px;
+  }
+  .howto-steps li > :last-child {
+    display: contents;
+  }
+  .howto-pic {
+    zoom: 0.65;
+  }
+  .howto-steps strong {
+    line-height: 1.15;
+  }
+  .howto-more {
+    grid-column: 1 / -1;
+    font-size: 14px;
+  }
+  /* Over the player across the table, not over the cards that have to be beaten: the clock does not wait for a reader. */
+  .notice,
+  .toasts {
+    top: calc(4px + var(--inset-top));
+  }
+  .notice {
+    max-width: 480px;
+    padding: 5px 6px 5px 14px;
+  }
+}
+/* A tablet: the same column, made larger, with what to do next right under it. */
+@media (min-width: 700px) and (min-height: 560px) {
+  .page-body {
+    gap: 26px;
+    width: min(100%, 640px);
+    padding-top: 40px;
+  }
+  .page-body .btn,
+  .page-body .input,
+  .page-foot .btn {
+    min-height: 58px;
+    font-size: 19px;
+  }
+  .page-body .segmented:not(.lang-switch) button {
+    min-height: 48px;
+    font-size: 17px;
+  }
+  .page-body .input-code {
+    font-size: 30px;
+  }
+  .page-body .fine,
+  .page-body .field-label,
+  .rules summary {
+    font-size: 16px;
+  }
+  .page h2 {
+    font-size: 23px;
+  }
+  .page .lead {
+    font-size: 20px;
+  }
+  .greeting {
+    font-size: 32px;
+  }
+  .chips-line {
+    font-size: 38px;
+  }
+  .code-title {
+    font-size: 84px;
+  }
+  .seat-row {
+    min-height: 62px;
+    font-size: 19px;
+  }
+  .result-title {
+    font-size: 44px;
+  }
+  .result-chips {
+    font-size: 22px;
+  }
+  .result-hand {
+    --cw: 60px;
+  }
+  .page-foot {
+    margin-top: 0;
+  }
+  .page-foot > div {
+    width: min(100%, 600px);
+  }
+  .sheet {
+    width: min(100%, 600px);
+    padding-inline: 28px;
+  }
+}

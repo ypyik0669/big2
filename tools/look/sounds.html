@@ -1,0 +1,180 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Sounds</title>
+<link rel="icon" href="data:," />
+<style>
+  body { margin: 16px; background: #042422; color: #fffaf0; font: 13px/1.5 ui-monospace, monospace }
+  td, th { padding: 2px 10px; text-align: right }
+  td:first-child, th:first-child { text-align: left }
+  .bad { color: #ff8a80 }
+</style>
+<!--
+  Nobody can listen to every sound on every phone, so each one is made into a buffer instead of the loudspeaker
+  and measured: npx vite, then /tools/look/sounds.html
+  peak: how far it goes at most, of 1. bent: for how long it was so loud that the game had to bend it over, which dulls it;
+  a moment is nothing, more is too loud. loud: the loudest twentieth of a second, in dB below full.
+  phone: the same through the loudspeaker of a phone, which gives back little under 350 Hz. That is what most people hear.
+  low: how much of it lies under 200 Hz. want: how loud this kind of sound is meant to be on a phone.
+-->
+<table>
+  <thead><tr><th>sound</th><th>peak</th><th>bent ms</th><th>loud dB</th><th>phone dB</th><th>want</th><th>low %</th><th>ends s</th></tr></thead>
+  <tbody></tbody>
+</table>
+<script type="module">
+  const RATE = 44100;
+  const SECONDS = 4;
+  let offline = null;
+  // The game asks for a loudspeaker. It gets a buffer that says it is running.
+  window.AudioContext = function () {
+    offline = new OfflineAudioContext(2, RATE * SECONDS, RATE);
+    Object.defineProperty(offline, 'state', { get: () => 'running' });
+    offline.resume = async () => {};
+    return offline;
+  };
+  navigator.vibrate = () => false;
+  // The sounds vary a little every time. Here they vary the same way every time, so that a measurement can be repeated.
+  let seed = 20261224;
+  Math.random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const { STRAIGHT: BENT_FROM } = await import('/src/web/rounding.ts');
+  const { sound } = await import('/src/web/sound.ts');
+  const { sfx } = await import('/src/web/stage/sfx.ts');
+
+  /** Energy by frequency of the whole buffer: a plain FFT. */
+  function spectrum(samples) {
+    let n = 1;
+    while (n < samples.length) n *= 2;
+    const re = new Float64Array(n);
+    const im = new Float64Array(n);
+    re.set(samples);
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) [re[i], re[j]] = [re[j], re[i]];
+    }
+    for (let len = 2; len <= n; len *= 2) {
+      const angle = (-2 * Math.PI) / len;
+      const [wr, wi] = [Math.cos(angle), Math.sin(angle)];
+      for (let i = 0; i < n; i += len) {
+        let [cr, ci] = [1, 0];
+        for (let k = 0; k < len / 2; k++) {
+          const a = i + k;
+          const b = a + len / 2;
+          const xr = re[b] * cr - im[b] * ci;
+          const xi = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - xr;
+          im[b] = im[a] - xi;
+          re[a] += xr;
+          im[a] += xi;
+          [cr, ci] = [cr * wr - ci * wi, cr * wi + ci * wr];
+        }
+      }
+    }
+    const power = new Float64Array(n / 2);
+    for (let i = 0; i < n / 2; i++) power[i] = re[i] * re[i] + im[i] * im[i];
+    return { power, hzPerBin: RATE / n };
+  }
+
+  /** What is left of it in the small loudspeaker of a phone: everything under 350 Hz falls away, twice over. */
+  function throughPhone(samples) {
+    const w = (2 * Math.PI * 350) / RATE;
+    const [cos, alpha] = [Math.cos(w), Math.sin(w) / (2 * Math.SQRT1_2)];
+    const a0 = 1 + alpha;
+    const [b0, b1, b2, a1, a2] = [(1 + cos) / 2 / a0, -(1 + cos) / a0, (1 + cos) / 2 / a0, (-2 * cos) / a0, (1 - alpha) / a0];
+    let out = samples;
+    for (let pass = 0; pass < 2; pass++) {
+      const next = new Float32Array(out.length);
+      let [x1, x2, y1, y2] = [0, 0, 0, 0];
+      for (let i = 0; i < out.length; i++) {
+        const y = b0 * out[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+        [x2, x1, y2, y1] = [x1, out[i], y1, y];
+        next[i] = y;
+      }
+      out = next;
+    }
+    return out;
+  }
+  /** The loudest twentieth of a second, in dB below full. */
+  function loudness(samples) {
+    const span = Math.round(RATE / 20);
+    let loudest = 0;
+    for (let from = 0; from + span <= samples.length; from += span >> 1) {
+      let sum = 0;
+      for (let i = from; i < from + span; i++) sum += samples[i] * samples[i];
+      loudest = Math.max(loudest, sum / span);
+    }
+    return +(10 * Math.log10(loudest || 1e-12)).toFixed(1);
+  }
+  /**
+   * How loud each kind of sound is meant to be on a phone, in dB below full, from and to.
+   * touch: what a finger feels, many times a second. act: one thing done. event: something everybody should notice. big: the table shakes.
+   */
+  const WANT = { touch: [-37, -30], act: [-31, -24], event: [-25, -18], big: [-21, -14] };
+  /** For no longer than this many ms may one sound alone be so loud that the game bends it over. */
+  const BENT_MS_MOST = 6;
+
+  const results = [];
+  async function measure(name, kind, run) {
+    seed = 20261224;
+    sound.ctx = null;
+    sound.unlock();
+    run();
+    const buffer = await offline.startRendering();
+    const samples = buffer.getChannelData(0);
+    let peak = 0;
+    let cut = 0;
+    let last = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const size = Math.abs(samples[i]);
+      if (size > peak) peak = size;
+      if (size > BENT_FROM) cut++;
+      if (size > 0.001) last = i;
+    }
+    const { power, hzPerBin } = spectrum(samples);
+    let low = 0;
+    let all = 0;
+    for (let i = 1; i < power.length; i++) {
+      all += power[i];
+      if (i * hzPerBin < 200) low += power[i];
+    }
+    const [from, to] = WANT[kind];
+    const phoneDb = loudness(throughPhone(samples));
+    const result = { name, kind, peak: +peak.toFixed(2), cutMs: +((cut / RATE) * 1000).toFixed(1), loudDb: loudness(samples), phoneDb, from, to, lowPct: Math.round((low / (all || 1)) * 100), ends: +(last / RATE).toFixed(2) };
+    result.wrong = result.cutMs > BENT_MS_MOST && !name.includes('+') ? 'bent' : phoneDb < from ? 'quiet' : phoneDb > to ? 'loud' : '';
+    results.push(result);
+    const row = document.createElement('tr');
+    if (result.wrong) row.className = 'bad';
+    row.innerHTML = `<td>${name}</td><td>${result.peak}</td><td>${result.cutMs}</td><td>${result.loudDb}</td><td>${phoneDb}</td><td>${from} to ${to}</td><td>${result.lowPct}</td><td>${result.ends}</td>`;
+    document.querySelector('tbody').append(row);
+  }
+
+  // The flat table of Big 2.
+  const CUES = { deal: 'act', tick: 'touch', pick: 'act', unpick: 'act', throw: 'act', knock: 'act', sweep: 'act', turn: 'event', clock: 'act', win: 'event', lose: 'event', deny: 'act' };
+  for (const [cue, kind] of Object.entries(CUES)) await measure(cue, kind, () => sound.play(cue));
+  // One card, and a hand of five.
+  await measure('snap of 1', 'act', () => sound.play('snap', { count: 1 }));
+  await measure('snap of 5', 'event', () => sound.play('snap', { count: 5 }));
+  await measure('slam of 1', 'event', () => sound.play('slam', { count: 1 }));
+  await measure('slam of 5', 'big', () => sound.play('slam', { count: 5 }));
+  // The 3D tables, as loud as they are ever asked for, and as soft.
+  const SFX = {
+    'creak': ['touch', () => sfx.creak(0.8)], 'snap': ['event', () => sfx.snap()], 'hold': ['event', () => sfx.hold()], 'goal': ['event', () => sfx.goal()], 'post': ['big', () => sfx.post()], 'wide': ['event', () => sfx.wide()],
+    'seeds 24': ['act', () => sfx.seeds(24, 0.4)], 'seeds 60': ['act', () => sfx.seeds(60, 0.9)], 'card': ['act', () => sfx.card(1)], 'card 0.5': ['act', () => sfx.card(0.5)], 'card 0.3': ['touch', () => sfx.card(0.3)], 'peel': ['touch', () => sfx.peel(0.5)],
+    'rattle': ['event', () => sfx.rattle(0.8)], 'china': ['event', () => sfx.china()], 'cloth': ['event', () => sfx.cloth()], 'shuffle': ['act', () => sfx.shuffle()], 'shut': ['event', () => sfx.shut()],
+    'clack': ['act', () => sfx.clack(1)], 'clack 0.5': ['act', () => sfx.clack(0.5)], 'clack 0.35': ['touch', () => sfx.clack(0.35)], 'feel': ['touch', () => sfx.feel()], 'wash': ['event', () => sfx.wash(0.95)], 'slam': ['big', () => sfx.slam()],
+    'durian': ['big', () => sfx.durian(1)], 'crackers': ['big', () => sfx.crackers(1.1)], 'shatter': ['big', () => sfx.shatter()], 'mend': ['event', () => sfx.mend()], 'cup': ['act', () => sfx.cup(0.45)],
+    'fruit': ['act', () => sfx.fruit(0.9)], 'toss': ['event', () => sfx.toss(2)], 'drum': ['big', () => sfx.drum('xoxoxx*', 0.12)], 'slipper': ['big', () => sfx.slipper()], 'win': ['event', () => sfx.win()],
+    'rockets': ['event', () => sfx.rockets(3)], 'count': ['act', () => sfx.count(6)], 'tick': ['touch', () => sfx.tick()],
+    // What can come together: a slam while seeds are counted and a card lands, or the loudest celebration over the loudest slam.
+    'slam + seeds + card': ['big', () => (sfx.slam(), sfx.seeds(24, 0.4), sfx.card(1))],
+    'durian + drum': ['big', () => (sfx.durian(1), sfx.drum('xoxoxx*', 0.12))],
+  };
+  for (const [name, [kind, run]] of Object.entries(SFX)) await measure(`3D ${name}`, kind, run);
+  window.results = results;
+  document.title = 'ready';
+</script>
